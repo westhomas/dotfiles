@@ -209,7 +209,10 @@ zstyle ':completion:*' completer _expand _complete _correct _approximate
 zstyle ':completion:*' use-cache on                      # Cache completions
 zstyle ':completion:*' cache-path ~/.zsh/cache
 
-autoload -Uz compinit && compinit
+# -i: silently skip completion directories owned by another user (Homebrew's, on a machine where
+# someone else owns Homebrew). Without it every interactive shell stops at compinit's
+# "insecure directories ... continue [y] or abort [n]?" prompt. oh-my-zsh's own compinit does the same.
+autoload -Uz compinit && compinit -i
 
 # (neo)vim
 if command -v nvim > /dev/null ; then
