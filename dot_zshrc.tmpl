@@ -1,4 +1,3 @@
-{{- $remote := or (env "CODESPACES" | not | not) (env "SSH_CONNECTION" | not | not) (env "KUBERNETES_SERVICE_HOST" | not | not) (env "container" | not | not) (env "REMOTE_CONTAINERS" | not | not) (stat "/.dockerenv" | not | not) -}}
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
@@ -146,8 +145,10 @@ export LANG="en_US.UTF-8"
 export SPECKIT_USE_WORKTREES=true
 
 # 1Password SSH agent (macOS)
+# Only at the Mac itself. Over SSH the approval prompt appears on the Mac's screen where nobody
+# can answer it, and overriding SSH_AUTH_SOCK would discard a forwarded agent (ssh -A).
 {{ if eq .chezmoi.os "darwin" -}}
-if [[ -S ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock ]]; then
+if [[ -z "$SSH_CONNECTION" && -S ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock ]]; then
   export SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
 fi
 {{- end }}
@@ -161,8 +162,11 @@ elif [ -f /usr/local/bin/brew ]; then
   eval "$(/usr/local/bin/brew shellenv)"
 fi
 
-# add user local completion folder to fpath
+# Completion directories. All fpath additions go here, before compinit runs below: compinit only
+# registers the completions it can see at that point, so anything added later needs a second run.
 fpath+=(~/.zsh/completion)
+fpath=("$HOME/.local/share/zsh/site-functions" $fpath) # sentry
+[[ -d $HOME/.grok/completions/zsh ]] && fpath=(~/.grok/completions/zsh $fpath)
 
 # zsh-autocomplete plugin (must be loaded early, before compinit)
 if [[ -d ~/.zsh/zsh-autocomplete ]]; then
@@ -373,14 +377,9 @@ export ECC_CONTEXT_MONITOR_COST_WARNINGS=off
 alias claude-mem='$HOME/.bun/bin/bun "$HOME/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs"'
 alias send-to-claude='$HOME/send-to-claude'
 
-# sentry
-fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
-
 # grok
 if [[ -d $HOME/.grok ]]; then
   export PATH="$HOME/.grok/bin:$PATH"
-  fpath=(~/.grok/completions/zsh $fpath)
-  autoload -Uz compinit && compinit -C
 fi
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.

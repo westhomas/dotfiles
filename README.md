@@ -61,7 +61,7 @@ This repository uses [chezmoi](https://www.chezmoi.io/) to manage dotfiles with 
 ### Tool Management
 
 - **[mise](https://mise.jdx.dev/)**: Manages CLI tools and their versions (replaces asdf)
-  - Configuration: `dot_config/mise/config.toml.tmpl`
+  - Configuration: `dot_config/mise/config.toml`
   - Tools: neovim, node, fzf, ripgrep, zoxide, atuin, and more
 
 - **Homebrew**: Manages macOS applications
@@ -119,7 +119,7 @@ chezmoi apply
 
 ### Tool Versions
 
-Edit `dot_config/mise/config.toml.tmpl` to change tool versions:
+Edit `dot_config/mise/config.toml` to change tool versions:
 
 ```toml
 [tools]
@@ -169,7 +169,7 @@ See `dot_gitconfig` for the full list.
 ├── dot_gitconfig                    # Git configuration
 ├── dot_Brewfile.tmpl                # Homebrew packages
 ├── dot_config/
-│   ├── mise/config.toml.tmpl       # Tool versions
+│   ├── mise/config.toml            # Tool versions
 │   ├── starship.toml               # Prompt config
 │   ├── nvim/                       # Neovim configuration
 │   └── zellij/                     # Terminal multiplexer

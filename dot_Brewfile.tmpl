@@ -7,6 +7,10 @@ brew "zsh"
 brew "zsh-completions"
 cask "font-lilex-nerd-font"
 cask "font-meslo-lg-nerd-font"
+cask "1password-cli"
+{{- /* GUI apps install machine-wide; skipGuiApps is set in .chezmoi.toml.tmpl. `index` rather than
+       .skipGuiApps so a machine whose config predates the flag still renders. */}}
+{{- if not (index . "skipGuiApps") }}
 cask "beyond-compare"
 cask "flycut"
 cask "google-chrome"
@@ -15,7 +19,7 @@ cask "visual-studio-code"
 cask "iterm2"
 cask "omnidisksweeper"
 cask "1password"
-cask "1password-cli"
 cask "claude"
 cask "wezterm@nightly"
+{{- end }}
 {{- end }}

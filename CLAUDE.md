@@ -13,11 +13,11 @@ This is a **chezmoi**-managed dotfiles repository for macOS development environm
 - **File naming**: Files prefixed with `dot_` become `.` files (e.g., `dot_zshrc.tmpl` → `~/.zshrc`)
 - **Templates**: Files ending in `.tmpl` are processed as Go templates
 - **Remote detection**: `.chezmoi.toml.tmpl` sets `remote` variable based on environment (Codespaces, SSH, Docker, Kubernetes)
-- **Auto-commit**: On local machines, chezmoi is configured with `autoCommit = true` and `autoPush = true`
+- **Auto-commit**: Disabled. On local machines, `.chezmoi.toml.tmpl` sets `autoCommit = false` and `autoPush = false`; commit and push manually
 
 ### Tool Management
 
-- **mise**: Primary version manager (replaces asdf). Configured in `dot_config/mise/config.toml.tmpl`
+- **mise**: Primary version manager (replaces asdf). Configured in `dot_config/mise/config.toml`
   - Manages CLI tools like neovim, node, fzf, ripgrep, zoxide, etc.
   - Uses lockfile and pinning for reproducibility
 - **Homebrew**: macOS package manager for GUI apps and some CLI tools
@@ -101,6 +101,6 @@ brew upgrade
 
 - **Source directory**: This repository is the chezmoi source directory
 - **Template variables**: Access via `.chezmoi.os`, `.data.remote`, etc.
-- **Git integration**: Local environments auto-commit and push chezmoi changes
+- **Git integration**: chezmoi does not auto-commit or auto-push; changes are committed and pushed manually
 - **Environment detection**: Remote environments (SSH, containers, Codespaces) are detected automatically
 - **Conditional configs**: Use `{{ if eq .chezmoi.os "darwin" }}` for OS-specific settings

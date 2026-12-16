@@ -1,8 +1,20 @@
 {{- $remote := or (env "CODESPACES" | not | not) (env "SSH_CONNECTION" | not | not) (env "KUBERNETES_SERVICE_HOST" | not | not) (env "container" | not | not) (env "REMOTE_CONTAINERS" | not | not) (stat "/.dockerenv" | not | not) -}}
+{{- /* GUI apps (Homebrew casks) land in /Applications for every user of the machine, so a shared or
+       headless box can opt out. Asked once at `chezmoi init`; DOTFILES_SKIP_GUI_APPS=1 answers it
+       for non-interactive runs. */ -}}
+{{- $skipGuiApps := false -}}
+{{- if env "DOTFILES_SKIP_GUI_APPS" -}}
+{{-   $skipGuiApps = true -}}
+{{- else if hasKey . "skipGuiApps" -}}
+{{-   $skipGuiApps = .skipGuiApps -}}
+{{- else if stdinIsATTY -}}
+{{-   $skipGuiApps = promptBool "Skip GUI apps (Homebrew casks)? Answer yes on a shared or headless machine" false -}}
+{{- end -}}
 sourceDir = {{ .chezmoi.sourceDir | quote }}
 
 [data]
   remote = {{ $remote }}
+  skipGuiApps = {{ $skipGuiApps }}
 
 {{- if not $remote }}
 [git]

@@ -3,3 +3,9 @@
 setup
 README.md
 sbx-personal-bootstrap.sh
+
+# Repo-only files: without a dot_ prefix chezmoi would copy these into ~
+CLAUDE.md
+Makefile
+divvy-shortcuts.txt
+HANDOFF-*.md
