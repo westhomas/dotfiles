@@ -84,7 +84,11 @@ plugins=(
   npm
   kubectl
   terraform
+{{- /* The aws plugin runs `brew --prefix awscli` at startup. Where another user owns Homebrew
+       (skipBrew) that cannot write brew's cache and prints a permission error in every shell. */}}
+{{- if not (index . "skipBrew") }}
   aws
+{{- end }}
   gcloud
   helm
   pip
