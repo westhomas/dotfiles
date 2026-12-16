@@ -57,7 +57,9 @@ fi
 # Install oh-my-zsh if not present (after zsh is installed via brew/mise)
 if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
   echo "Installing oh-my-zsh..."
-  sh -c "$(curl -fsSL https://install.ohmyz.sh)" "" --unattended
+  # --keep-zshrc: chezmoi has already written ~/.zshrc; without it the installer replaces that
+  # file with its own template.
+  sh -c "$(curl -fsSL https://install.ohmyz.sh)" "" --unattended --keep-zshrc
 fi
 
 # Install powerlevel10k theme for oh-my-zsh
