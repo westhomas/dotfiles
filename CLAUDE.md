@@ -23,6 +23,8 @@ This is a **chezmoi**-managed dotfiles repository for macOS development environm
 - **Homebrew**: macOS package manager for GUI apps and some CLI tools
   - Defined in `dot_Brewfile.tmpl`
   - Only applies when `chezmoi.os == "darwin"`
+  - Per-machine flags in `.chezmoi.toml.tmpl` (asked at `chezmoi init`): `skipBrew` drops `~/.Brewfile` entirely (Homebrew owned by another user; `./setup` detects this), `skipGuiApps` drops only the GUI casks
+  - CLI tools belong in mise, not the Brewfile, so they still install where Homebrew is skipped
 
 ### Shell Configuration
 

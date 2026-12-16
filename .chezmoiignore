@@ -9,3 +9,10 @@ CLAUDE.md
 Makefile
 divvy-shortcuts.txt
 HANDOFF-*.md
+
+# Homebrew owned by another user on this machine (see skipBrew in .chezmoi.toml.tmpl): with no
+# ~/.Brewfile, ./setup and `make install-tools` skip `brew bundle`. `index` so a config that
+# predates the flag still renders.
+{{ if index . "skipBrew" }}
+.Brewfile
+{{ end }}

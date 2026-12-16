@@ -1,13 +1,11 @@
 {{ if eq .chezmoi.os "darwin" -}}
 brew "git"
 brew "git-extras"
-brew "diff-so-fancy"
 brew "nmap"
 brew "zsh"
 brew "zsh-completions"
 cask "font-lilex-nerd-font"
 cask "font-meslo-lg-nerd-font"
-cask "1password-cli"
 {{- /* GUI apps install machine-wide; skipGuiApps is set in .chezmoi.toml.tmpl. `index` rather than
        .skipGuiApps so a machine whose config predates the flag still renders. */}}
 {{- if not (index . "skipGuiApps") }}

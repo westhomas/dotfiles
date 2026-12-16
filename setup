@@ -3,19 +3,33 @@
 set -x
 set -euo pipefail
 
+# Put an existing Homebrew on PATH. A fresh shell on a new machine does not have it there yet, and
+# `command -v brew` alone would wrongly conclude it is missing.
+load_brew() {
+  local brew_bin
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x $brew_bin ]]; then
+      eval "$("$brew_bin" shellenv)"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Homebrew has one owning user per machine. If someone else owns this one, leave it alone: no
+# install, no `brew bundle`. DOTFILES_SKIP_BREW also tells chezmoi (below) not to create ~/.Brewfile.
+if load_brew && [[ ! -O "$(brew --prefix)" ]]; then
+  echo "Homebrew at $(brew --prefix) belongs to another user; skipping Homebrew packages."
+  export DOTFILES_SKIP_BREW=1
+fi
+
 # Install Homebrew if not available
-if ! command -v brew >/dev/null; then
+if ! command -v brew >/dev/null && [[ -z "${DOTFILES_SKIP_BREW:-}" ]]; then
   echo "Installing Homebrew..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
   # Add brew to PATH for this session
-  if [[ -f /opt/homebrew/bin/brew ]]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  elif [[ -f /usr/local/bin/brew ]]; then
-    eval "$(/usr/local/bin/brew shellenv)"
-  elif [[ -f /home/linuxbrew/.linuxbrew/bin/brew ]]; then
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-  fi
+  load_brew || true
 fi
 
 # Install mise if not available (needed before chezmoi for package scripts)
@@ -35,7 +49,7 @@ else
 fi
 
 # Brew bundle if available
-if command -v brew >/dev/null && [[ -f "$HOME/.Brewfile" ]]; then
+if [[ -z "${DOTFILES_SKIP_BREW:-}" ]] && command -v brew >/dev/null && [[ -f "$HOME/.Brewfile" ]]; then
   echo "Installing Homebrew packages..."
   brew bundle --file="$HOME/.Brewfile"
 fi

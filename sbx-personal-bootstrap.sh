@@ -17,11 +17,11 @@ set -euo pipefail
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TIER="${SBX_TIER:-minimal}"
 
-# The 13 tools worth having immediately. `full` installs everything in the mise config, minus two
-# that mise cannot install in this image: npm:git-split-diffs (mise's npm backend aborts asking for
-# input) and azure-cli (pipx/uv build failure; the host `az` covers it).
+# The 13 tools worth having immediately. `full` installs everything in the mise config, minus what
+# mise cannot install in this image: the npm: tools (mise's npm backend aborts asking for input)
+# and azure-cli (pipx/uv build failure; the host `az` covers it).
 MINIMAL_TOOLS=(ripgrep fd fzf bat lsd zoxide starship github-cli node jj lazygit uv chezmoi)
-FULL_EXCLUDE=("npm:git-split-diffs" "azure-cli")
+FULL_EXCLUDE=("npm:git-split-diffs" "npm:diff-so-fancy" "azure-cli")
 
 # Installed with plain `npm -g` below instead. Only mise's npm BACKEND is broken here; npm itself
 # installs these fine, and without git-split-diffs the gitconfig pager falls back to `cat`, so
@@ -115,8 +115,8 @@ else
 fi
 mise reshim >/dev/null 2>&1 || true
 
-# The diff helpers the gitconfig pager wants. diff-so-fancy comes from the Brewfile on the host,
-# which does not apply in a Linux sandbox, so npm is the only route for both.
+# The diff helpers the gitconfig pager wants. On the host both come from mise's npm backend, which
+# does not work in this image (see FULL_EXCLUDE), so plain npm is the only route for both.
 if command -v npm >/dev/null 2>&1; then
   MISSING_NPM=()
   for t in "${NPM_GLOBAL_TOOLS[@]}"; do

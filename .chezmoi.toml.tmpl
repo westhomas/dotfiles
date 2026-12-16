@@ -1,9 +1,22 @@
 {{- $remote := or (env "CODESPACES" | not | not) (env "SSH_CONNECTION" | not | not) (env "KUBERNETES_SERVICE_HOST" | not | not) (env "container" | not | not) (env "REMOTE_CONTAINERS" | not | not) (stat "/.dockerenv" | not | not) -}}
+{{- /* Homebrew is one machine-wide install with a single owning user. On a machine where someone
+       else owns it, skip the Brewfile altogether and rely on mise. Asked once at `chezmoi init`;
+       DOTFILES_SKIP_BREW=1 answers it for non-interactive runs (./setup sets it automatically). */ -}}
+{{- $skipBrew := false -}}
+{{- if env "DOTFILES_SKIP_BREW" -}}
+{{-   $skipBrew = true -}}
+{{- else if hasKey . "skipBrew" -}}
+{{-   $skipBrew = .skipBrew -}}
+{{- else if stdinIsATTY -}}
+{{-   $skipBrew = promptBool "Skip Homebrew packages? Answer yes if another user owns Homebrew on this machine" false -}}
+{{- end -}}
 {{- /* GUI apps (Homebrew casks) land in /Applications for every user of the machine, so a shared or
        headless box can opt out. Asked once at `chezmoi init`; DOTFILES_SKIP_GUI_APPS=1 answers it
-       for non-interactive runs. */ -}}
+       for non-interactive runs. Implied by skipBrew. */ -}}
 {{- $skipGuiApps := false -}}
-{{- if env "DOTFILES_SKIP_GUI_APPS" -}}
+{{- if $skipBrew -}}
+{{-   $skipGuiApps = true -}}
+{{- else if env "DOTFILES_SKIP_GUI_APPS" -}}
 {{-   $skipGuiApps = true -}}
 {{- else if hasKey . "skipGuiApps" -}}
 {{-   $skipGuiApps = .skipGuiApps -}}
@@ -14,6 +27,7 @@ sourceDir = {{ .chezmoi.sourceDir | quote }}
 
 [data]
   remote = {{ $remote }}
+  skipBrew = {{ $skipBrew }}
   skipGuiApps = {{ $skipGuiApps }}
 
 {{- if not $remote }}

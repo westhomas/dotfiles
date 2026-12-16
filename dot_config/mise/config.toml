@@ -30,6 +30,10 @@ zoxide = "0.9.8"
 opencode = "latest"
 uv = "0.9.22"
 rust = "1.93.0"
+# Formerly Homebrew. Kept in mise so a machine whose Homebrew belongs to another user still gets them.
+jq = "1.8.2"
+op = "2.43.0" # 1Password CLI
+"npm:diff-so-fancy" = "1.4.14"
 
 [settings]
 experimental = true
