@@ -24,7 +24,8 @@ pnpm = "latest"
 python = "3.10.11"
 ripgrep = "14.1.1"
 starship = "1.23.0"
-"ubi:nushell/nushell" = { version = "0.108.0", exe = "nu" }
+# github backend: mise removed ubi after 2026.11.14. The archive's `nu` executable is found automatically.
+"github:nushell/nushell" = "0.108.0"
 zellij = "0.43.0"
 zoxide = "0.9.8"
 opencode = "latest"
