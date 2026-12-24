@@ -229,6 +229,32 @@ fi
 
 # enable zsh vi-mode
 bindkey -v
+
+# Up/Down walk the history, keeping to lines that start with what was typed before the first press.
+# oh-my-zsh's up-line-or-beginning-search did this, but it tells a repeat press by $LASTWIDGET, and
+# zsh-autocomplete's listing runs a widget of its own between presses: the second Up then searched
+# for the whole recalled line and stayed put. This remembers the recalled line instead.
+typeset -g _history_prefix= _history_recalled=
+_history_prefix_search() {
+  if [[ -z $_history_recalled || $BUFFER != $_history_recalled ]]; then
+    _history_prefix=$LBUFFER
+  fi
+  CURSOR=${#_history_prefix}
+  zle .history-beginning-search-$1
+  _history_recalled=$BUFFER
+  CURSOR=${#BUFFER}
+}
+_history_prefix_up() { _history_prefix_search backward }
+_history_prefix_down() { _history_prefix_search forward }
+zle -N _history_prefix_up
+zle -N _history_prefix_down
+() {
+  local keymap key
+  for keymap in viins vicmd; do
+    for key in '^[[A' '^[OA'; do bindkey -M $keymap $key _history_prefix_up; done
+    for key in '^[[B' '^[OB'; do bindkey -M $keymap $key _history_prefix_down; done
+  done
+}
 export KEYTIMEOUT=10 # low enough for snappy mode switching, high enough for escape sequences
 
 # Prevent vi-mode from intercepting Option+Arrow keys and word delete keys
